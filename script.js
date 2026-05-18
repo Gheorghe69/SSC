@@ -5,39 +5,30 @@ const authForm = document.getElementById('auth-form');
 
 let isLogin = false;
 
-// 1. Schimbarea între Login și Register
 toggleLink.addEventListener('click', () => {
     isLogin = !isLogin;
     btnAction.innerText = isLogin ? "Conectare" : "Creează cont nou";
     emailInput.style.display = isLogin ? "none" : "block";
     toggleLink.innerText = isLogin ? "Creează cont nou" : "Loghează-te";
-    
-    // Opțional: Resetăm câmpurile când schimbăm modul
     authForm.reset();
 });
 
-// 2. Trimiterea datelor către Server
 authForm.addEventListener('submit', async (e) => {
-    e.preventDefault(); // Oprește reîncărcarea paginii (comportamentul default al formularelor)
+    e.preventDefault(); 
 
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
     const email = isLogin ? null : emailInput.value;
 
-    // Pregătim obiectul cu date
-    const userData = {
-        username: username,
-        password: password,
-        email: email
-    };
+    const userData = { username, password, email };
+
+    // Stabilim adresa în funcție de ce vrea utilizatorul: Login sau Register
+    const endpoint = isLogin ? '/api/login' : '/api/register';
 
     try {
-        // Trimitem datele către serverul nostru
-        const response = await fetch('http://localhost:3000/api/register', {
+        const response = await fetch(`http://localhost:3000${endpoint}`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(userData)
         });
 
@@ -45,12 +36,20 @@ authForm.addEventListener('submit', async (e) => {
 
         if (response.ok) {
             alert("Succes: " + result.message);
-            authForm.reset(); // Curățăm formularul după succes
+            
+            // SALVĂM ID-ul în memoria browserului (fără asta, dashboard-ul va fi gol)
+            if (result.userId) {
+                localStorage.setItem('userId', result.userId);
+                window.location.href = 'dashboard.html';
+            } else if (!isLogin) {
+                // Dacă tocmai s-a înregistrat, îl trecem pe modul login automat
+                toggleLink.click();
+            }
         } else {
             alert("Eroare: " + result.error);
         }
     } catch (error) {
         console.error("Eroare la conexiune:", error);
-        alert("Serverul nu răspunde. Asigură-te că ai pornit 'node server.js' în terminal!");
+        alert("Serverul nu răspunde!");
     }
 });

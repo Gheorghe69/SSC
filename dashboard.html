@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeVault - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --accent-blue: #38bdf8;
+        }
+
+        body { 
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        aside {
+            width: var(--sidebar-width);
+            background: #ffffff;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            flex-shrink: 0;
+        }
+
+        .logo-section h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 40px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav {
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 500;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nav-item.active {
+            background: #f1f5f9;
+            color: var(--text-dark);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: #f8fafc;
+            color: var(--text-dark);
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin: 25px 0 10px 12px;
+            font-weight: 700;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .add-btn-top {
+            background: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* STATS */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-box {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-box strong {
+            display: block;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .stat-box span {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        /* TABLE AREA */
+        .vault-section {
+            background: #fafbff;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .search-bar {
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 300px;
+            background: #f8fafc;
+        }
+
+        /* Grid-ul de parole transformat în listă/tabel */
+        #passwords-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0; /* Rândurile vor fi unul sub altul */
+        }
+
+        /* MODAL */
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.4); 
+            backdrop-filter: blur(4px);
+            justify-content: center; 
+            align-items: center; 
+            z-index: 1000;
+        }
+
+        .modal-content { 
+            background: rgb(248, 248, 248); 
+            padding: 32px; 
+            border-radius: 20px; 
+            width: 400px; 
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #1359a0;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo-section">
+            <h2><i class="fas fa-vault" style="color: black;"></i> SafeVault</h2>
+        </div>
+        <nav>
+            <div class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</div>
+            <div class="nav-item"><i class="fas fa-globe"></i> Sites</div>
+            
+            
+            <div class="nav-section-title">Logins</div>
+            <div class="nav-item"><i class="fas fa-users"></i> Family Logins</div>
+            <div class="nav-item"><i class="fas fa-key"></i> Main Passwords</div>
+        </nav>
+        <div class="nav-item" style="margin-top: auto;"><i class="fas fa-cog"></i> Settings</div>
+    </aside>
+
+    <main>
+        <header>
+            <h1>Welcome! Your Secure Vault</h1>
+            <button class="add-btn-top" onclick="document.getElementById('addModal').style.display='flex'">
+                <i class="fas fa-plus"></i> Add Password
+            </button>
+        </header>
+
+        <div class="stats-container">
+            <div class="stat-box"><strong>Total Logins</strong><span>24</span></div>
+            <div class="stat-box"><strong>Sites</strong><span>18</span></div>
+            
+        </div>
+
+        <div class="vault-section">
+            <div class="section-header">
+                <h3>Saved Logins</h3>
+                <input type="text" class="search-bar" placeholder="Search accounts...">
+            </div>
+            
+            <div id="passwords-grid"></div>
+        </div>
+    </main>
+
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <h3>Adaugă cont nou</h3>
+            <input type="text" id="siteName" placeholder="Nume site (ex: Gmail)">
+            <input type="text" id="siteUrl" placeholder="URL Site (ex: https://gmail.com)">
+            <input type="text" id="siteUser" placeholder="Utilizator/Email">
+            <input type="password" id="sitePass" placeholder="Parolă">
+            <button class="add-btn-top" style="width: 100%; justify-content: center; margin-top: 10px;" onclick="savePassword()">Salvează în seif</button>
+            <button style="background:none; color:gray; border:none; width:100%; margin-top:15px; cursor:pointer;" onclick="document.getElementById('addModal').style.display='none'">Anulează</button>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
